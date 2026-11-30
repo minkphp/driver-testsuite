@@ -164,4 +164,109 @@ OUT;
         $this->assertNotNull($field);
         $this->assertEquals('1', $field->getValue());
     }
+
+    public function testWithDisabledNotSelected(): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/multiselect_form.html'));
+        $select = $this->getAssertSession()->fieldExists('select_with_disabled_not_selected');
+
+        $select->setValue('2');
+        $this->assertEquals('2', $select->getValue());
+
+        $session->getPage()->pressButton('Register');
+
+        $out = <<<'OUT'
+  select_with_disabled_not_selected = `2`,
+OUT;
+        $this->assertStringContainsString($out, $session->getPage()->getContent());
+
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function providerDisabledPreSelected(): iterable
+    {
+        yield 'option is disabled' => ['select_with_disabled_pre_selected'];
+        yield 'option is in disabled optgroup' => ['select_with_disabled_optgroup_pre_selected'];
+    }
+
+    /**
+     * @dataProvider providerDisabledPreselected
+     */
+    public function testWithDisabledPreSelectedDoesNotSubmitByDefault(string $fieldName): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/multiselect_form.html'));
+        $this->getAssertSession()->fieldExists($fieldName);
+
+        $session->getPage()->pressButton('Register');
+        $this->assertStringNotContainsString($fieldName, $session->getPage()->getContent());
+    }
+
+    /**
+     * @dataProvider providerDisabledPreselected
+     *
+     * @see https://github.com/minkphp/MinkBrowserKitDriver/issues/189
+     */
+    public function testWithDisabledPreSelectedSubmitsWhenValueChanged(string $fieldName): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/multiselect_form.html'));
+        $select = $this->getAssertSession()->fieldExists($fieldName);
+
+        $select->setValue('2');
+        $this->assertEquals('2', $select->getValue());
+        $session->getPage()->pressButton('Register');
+
+        $this->assertStringContainsString(sprintf('  %s = `2`', $fieldName), $session->getPage()->getContent());
+    }
+
+    public function testMultiWithDisabledPreSelectedDoesNotSubmitByDefault(): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/multiselect_form.html'));
+        $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected');
+
+        $session->getPage()->pressButton('Register');
+        $this->assertStringNotContainsString(
+            'select_multi_with_disabled_pre_selected',
+            $session->getPage()->getContent()
+        );
+    }
+
+    public function testMultiWithDisabledPreSelectedSubmitsWhenChanged(): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/multiselect_form.html'));
+        $select = $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected');
+
+        $select->selectOption('1', true);
+        $select->selectOption('3', true);
+
+        $this->assertSame(
+        // This looks unusual, but it is correct browser behaviour: selecting more options in a multi-select does
+        // not clear the `selected` status on a previously selected option, even if it is disabled.
+        // The `disabled` filtering happens at the point of selecting submittable elements for submission.
+            ['initial', '1', '3'],
+            $select->getValue(),
+            'Should have correct client-side selection'
+        );
+
+        $session->getPage()->pressButton('Register');
+
+        $out = <<<'OUT'
+  select_multi_with_disabled_pre_selected = array(
+    0 = `1`,
+    1 = `3`,
+  ),
+OUT;
+        $this->assertStringContainsString(
+            $out,
+            $session->getPage()->getContent(),
+            'Does not include disabled selected values on submission'
+        );
+    }
+
 }

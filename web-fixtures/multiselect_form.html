@@ -33,6 +33,38 @@
             <option value="3" selected="selected">three</option>
         </select>
 
+        <select name="select_with_disabled_not_selected">
+            <option value="1" disabled>one</option>
+            <option value="2">two</option>
+        </select>
+
+        <select name="select_with_disabled_pre_selected">
+            <option value="" disabled selected>(please select)</option>
+            <option value="1">one</option>
+            <option value="2">two</option>
+        </select>
+
+        <select name="select_with_disabled_optgroup_pre_selected">
+            <optgroup disabled>
+                <option value="" selected>(please select)</option>
+            </optgroup>
+            <optgroup>
+                <option value="1">one</option>
+                <option value="2">two</option>
+            </optgroup>
+        </select>
+
+        <select name="select_multi_with_disabled_pre_selected" multiple>
+            <option value="initial" disabled selected>(please select)</option>
+            <option value="1">one</option>
+            <option value="2">two</option>
+            <option value="3">three</option>
+        </select>
+
+
+
+
+
         <input type="submit" name="submit" value="Register" />
     </form>
 </body>
