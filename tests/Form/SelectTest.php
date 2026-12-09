@@ -186,14 +186,14 @@ OUT;
     /**
      * @return iterable<string, array{string}>
      */
-    public static function providerDisabledPreSelected(): iterable
+    public static function provideDisabledPreSelected(): iterable
     {
         yield 'option is disabled' => ['select_with_disabled_pre_selected'];
         yield 'option is in disabled optgroup' => ['select_with_disabled_optgroup_pre_selected'];
     }
 
     /**
-     * @dataProvider providerDisabledPreselected
+     * @dataProvider provideDisabledPreselected
      */
     public function testWithDisabledPreSelectedDoesNotSubmitByDefault(string $fieldName): void
     {
@@ -206,7 +206,7 @@ OUT;
     }
 
     /**
-     * @dataProvider providerDisabledPreselected
+     * @dataProvider provideDisabledPreselected
      *
      * @see https://github.com/minkphp/MinkBrowserKitDriver/issues/189
      */
