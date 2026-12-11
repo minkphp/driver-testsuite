@@ -227,7 +227,7 @@ OUT;
     {
         $session = $this->getSession();
         $session->visit($this->pathTo('/multiselect_form.html'));
-        $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected');
+        $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected[]');
 
         $session->getPage()->pressButton('Register');
         $this->assertStringNotContainsString(
@@ -240,7 +240,7 @@ OUT;
     {
         $session = $this->getSession();
         $session->visit($this->pathTo('/multiselect_form.html'));
-        $select = $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected');
+        $select = $this->getAssertSession()->fieldExists('select_multi_with_disabled_pre_selected[]');
 
         $select->selectOption('1', true);
         $select->selectOption('3', true);
