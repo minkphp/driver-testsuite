@@ -40,6 +40,18 @@ final class IFrameTest extends TestCase
         $this->assertNull($session->evaluateScript('window.executed_in || null'));
     }
 
+    public function testScriptsRunInSelectedIFrameWithContentSecurityPolicy(): void
+    {
+        $session = $this->getSession();
+        $session->visit($this->pathTo('/iframe_csp.html'));
+        $session->switchToIFrame('csp_frame');
+
+        // The iframe's Content-Security-Policy forbids eval(), which must not stop scripts run by the driver.
+        $session->executeScript('window.executed_in = "iframe";');
+        $this->assertSame('iframe', $session->evaluateScript('window.executed_in'));
+        $this->assertSame('CSP iFrame div text', $session->evaluateScript('document.getElementById("text").textContent.trim()'));
+    }
+
     public function testClickInIFrameTriggersChangeEvent(): void
     {
         $session = $this->getSession();
