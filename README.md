@@ -35,6 +35,13 @@ The PHPUnit config should look like this:
 <phpunit colors="true" bootstrap="vendor/autoload.php">
     <php>
         <var name="driver_config_factory" value="Acme\MyDriver\Tests\Config::getInstance" />
+
+        <!-- URL of the webserver exposing the web fixtures (default: http://localhost:8002) -->
+        <!--<env name="WEB_FIXTURES_HOST" value="http://localhost:8002" />-->
+
+        <!-- file upload paths, when the browser runs on another machine or in a container -->
+        <!--<env name="TEST_MACHINE_BASE_PATH" value="/path/on/this/machine/" />-->
+        <!--<env name="DRIVER_MACHINE_BASE_PATH" value="/path/on/browser/machine/" />-->
     </php>
 
     <testsuites>
@@ -95,6 +102,27 @@ class Config extends AbstractConfig
 
 Some other methods are available in the AbstractConfig which can be overwritten to adapt the testsuite to
 the needs of the driver (skipping some tests for instance).
+
+Configuration
+-------------
+
+The commented-out `<env>` entries in the PHPUnit config above are the variables the testsuite reads:
+
+- `WEB_FIXTURES_HOST`: URL of the webserver exposing the web fixtures (default: `http://localhost:8002`)
+- `DRIVER_MACHINE_BASE_PATH` and `TEST_MACHINE_BASE_PATH`: when the browser runs on another machine (or in a
+  container), file paths for uploads starting with `TEST_MACHINE_BASE_PATH` are rewritten to start with
+  `DRIVER_MACHINE_BASE_PATH`
+
+An environment variable (e.g. in CI or on the command line) overrides the value from the config:
+
+```bash
+$ WEB_FIXTURES_HOST=http://192.168.1.10:8002 vendor/bin/phpunit
+```
+
+Values set with `<server>` are still read, but only code using `$this->getEnvVar()` sees them.
+
+Driver configs should read their own variables the same way, with `$this->getEnvVar('NAME')` (it returns
+`null` when the variable isn't set).
 
 Running tests
 -------------
